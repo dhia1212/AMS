@@ -1,0 +1,76 @@
+System flow: step-by-step how the app runs in this codebase
+
+1. Browser request starts
+   - A user opens the browser and navigates to a URL like `/login` or `/`.
+   - The browser sends an HTTP request to the local Laravel server.
+
+2. Laravel bootstrap
+   - `artisan` is the CLI entrypoint used to start the server when running `php artisan serve`.
+   - `bootstrap/app.php` creates the Laravel application instance and configures routing, middleware, and exception handling.
+
+3. Request handling
+   - Laravel receives the request and matches it against route definitions in `routes/web.php` and `routes/settings.php`.
+   - The HTTP kernel is configured by the framework and handles middleware, routing, and response generation.
+
+4. Route matching for `/login`
+   - `routes/web.php` defines `Route::get('/login', [AuthController::class, 'showLogin'])->name('login');`.
+   - This maps the GET request to `App\Http\Controllers\AuthController@showLogin`.
+   - `AuthController::showLogin()` returns the Blade view `resources/views/auth/login.blade.php`.
+
+5. Login page rendering
+   - The login Blade view is compiled by Laravel and served to the browser.
+   - It includes the form that posts to `/login` and loads CSS from `public/css/app.css`.
+
+6. User submits login form
+   - The browser sends a POST request to `/login` with `email` and `password`.
+   - `routes/web.php` maps that POST request to `AuthController::login()`.
+
+7. AuthController login logic
+   - `AuthController::login()` validates the form fields (`email` and `password`).
+   - It then checks the credentials.
+   - In this project, login is handled either manually or via the static auth provider.
+     - The manual code compares the submitted values to `dhia@gmail.com` and `571956`.
+     - If they match, `Auth::loginUsingId(1)` logs in the user and creates a session.
+   - The user is redirected to `/` on success, or back to `/login` on failure.
+
+8. Static authentication provider
+   - `config/auth.php` defines the user provider used by Laravel.
+   - `app/Auth/StaticUserProvider.php` is a custom provider that returns a hardcoded user.
+   - It implements `retrieveById()`, `retrieveByCredentials()`, and `validateCredentials()`.
+   - This avoids database-based authentication and allows login without a working SQLite driver.
+
+9. Authenticated app route protection
+   - `routes/web.php` groups `Route::middleware('auth')` around `/` and `/dashboard`.
+   - If the user is not authenticated, Laravel redirects them to `/login`.
+   - If the user is authenticated, Laravel serves `resources/views/welcome.blade.php` or `resources/views/dashboard.blade.php`.
+
+10. Main application view
+    - `resources/views/welcome.blade.php` is the authenticated app shell.
+    - It includes section partials such as `welcome.sections.sidebar`, `welcome.sections.topbar`, and the pages for assets, requests, maintenance, depreciation, disposals, users, and audit.
+    - Those partial templates build the HTML structure for each screen area.
+
+11. Frontend assets
+    - `resources/css/app.css` defines the visual style for the app shell, sidebar, cards, tables, forms, and login page.
+    - `resources/js/app.js` contains client-side logic used by the dashboard.
+    - It manages in-browser state, renders tables, controls section navigation, and handles asset/ticket form behavior.
+
+12. Public assets
+    - `public/css/app.css` is the stylesheet served by the app when using `asset('css/app.css')`.
+    - `public/js/app.js` is the client-side script served if built by Vite.
+
+13. Session and logout
+    - On successful login, Laravel stores the user session in whatever driver is configured in `.env`.
+    - `AuthController::logout()` logs out the user, invalidates the session, regenerates the CSRF token, and redirects to `/login`.
+
+14. Error and log handling
+    - Errors and stack traces are recorded to `storage/logs/laravel.log`.
+    - Compiled Blade views and cached runtime files are stored under `storage/framework`.
+
+15. Supporting files
+    - `.env` controls environment settings, session/caching, and the app key.
+    - `composer.json` installs PHP packages, including Laravel.
+    - `package.json` installs JavaScript tooling for Vite and Tailwind.
+    - `vendor/` stores all PHP dependencies installed by Composer.
+
+File location:
+- `c:\Users\dalmahdi\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\LocalState\rootfs\home\dhia\dhia_project\dhia\all_info.text`
